@@ -1,7 +1,4 @@
-# Use lightweight Nginx image
 FROM nginx:alpine
-
-# Remove default Nginx content
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copy all website files into Nginx web root
