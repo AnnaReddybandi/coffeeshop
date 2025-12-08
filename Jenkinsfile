@@ -4,7 +4,7 @@ pipeline {
     environment {
         DOCKER_IMAGE = "coffeeshop-site"
         CONTAINER_NAME = "coffeeshop"
-        PORT = "8090"  // Use 8090 for your website
+        PORT = "8090"  // Use 8090 for your website page
     }
 
     stages {
