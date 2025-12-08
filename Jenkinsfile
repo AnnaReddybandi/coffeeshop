@@ -3,9 +3,9 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "coffeeshop-site"
-        AWS_BUCKET = "coffeeshop-frontend-prod"      // ✅ Your S3 bucket name
+        AWS_BUCKET = "coffeeshop-frontend-prod"      //
         AWS_REGION = "us-east-1"
-        CLOUDFRONT_DISTRIBUTION_ID = "E123456ABCDEFG" // ✅ Your CloudFront ID
+        CLOUDFRONT_DISTRIBUTION_ID = "E123456ABCDEFG" // 
     }
 
     stages {
