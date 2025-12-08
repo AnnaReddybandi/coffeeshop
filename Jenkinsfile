@@ -3,11 +3,13 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "coffeeshop-site"
-        CONTAINER_NAME = "coffeeshop"
-        PORT = "8090"  // Use 8090 for your website page
+        AWS_BUCKET = "coffeeshop-frontend-prod"      // ✅ Your S3 bucket name
+        AWS_REGION = "us-east-1"
+        CLOUDFRONT_DISTRIBUTION_ID = "E123456ABCDEFG" // ✅ Your CloudFront ID
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 git branch: 'shop', url: 'https://github.com/AnnaReddybandi/coffeeshop.git'
@@ -21,26 +23,46 @@ pipeline {
             }
         }
 
-        stage('Deploy Container') {
+        stage('Extract Build Files') {
             steps {
-                echo "Stopping existing container if exists"
-                sh """
-                    docker stop ${CONTAINER_NAME} || true
-                    docker rm ${CONTAINER_NAME} || true
-                """
+                echo "Extracting build files from Docker image"
+                sh '''
+                docker create --name temp_container ${DOCKER_IMAGE}
+                docker cp temp_container:/usr/share/nginx/html ./build || docker cp temp_container:/build ./build
+                docker rm temp_container
+                '''
+            }
+        }
 
-                echo "Running container on port ${PORT}"
-                sh "docker run -d -p ${PORT}:80 --name ${CONTAINER_NAME} ${DOCKER_IMAGE}"
+        stage('Upload to S3') {
+            steps {
+                echo "Uploading files to S3 bucket: ${AWS_BUCKET}"
+                sh '''
+                aws s3 sync build/ s3://${AWS_BUCKET} --delete --region ${AWS_REGION}
+                '''
+            }
+        }
+
+        stage('Invalidate CloudFront Cache') {
+            steps {
+                echo "Invalidating CloudFront Cache"
+                sh '''
+                aws cloudfront create-invalidation \
+                  --distribution-id ${CLOUDFRONT_DISTRIBUTION_ID} \
+                  --paths "/*"
+                '''
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline completed successfully! Visit http://<EC2_PUBLIC_IP>:${PORT}"
+            echo "✅ Deployment Successful!"
+            echo "✅ Production URL:"
+            echo "👉 https://<YOUR_CLOUDFRONT_DOMAIN>"
         }
         failure {
-            echo "Pipeline failed!"
+            echo "❌ Pipeline Failed!"
         }
     }
 }
