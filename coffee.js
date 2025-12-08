@@ -32,7 +32,6 @@ window.addEventListener('scroll', function () {
         }
     });
 });
-
 // Button animation
 const buttons = document.querySelectorAll('.btn, .bt');
 buttons.forEach(btn => {
